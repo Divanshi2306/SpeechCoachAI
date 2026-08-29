@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeakCoach AI — Master the Art of Speaking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #c8a96e;
+    --accent2: #7c6af0;
+    --accent3: #4ecdc4;
+    --text: #e8e8f0;
+    --text-muted: #7a7a9a;
+    --danger: #ff6b6b;
+    --success: #51cf66;
+    --warning: #ffd43b;
+    --radius: 12px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--text); }
+  .logo-text span { color: var(--accent); }
+  
+  nav { display: flex; gap: 4px; }
+  .nav-btn { padding: 8px 18px; background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--text-muted); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+  .nav-btn:hover { color: var(--text); background: var(--surface); }
+  .nav-btn.active { color: var(--accent); border-color: var(--border); background: var(--surface); }
+
+  .auth-buttons { display: flex; gap: 12px; align-items: center; }
+  .btn-signin { padding: 8px 20px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+  .btn-signin:hover { border-color: var(--accent2); background: var(--surface); }
+  .btn-login { padding: 8px 20px; background: linear-gradient(135deg, var(--accent2), #a78bfa); border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+  .btn-login:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,106,240,0.4); }
+
+  .user-menu { display: flex; align-items: center; gap: 16px; }
+  .user-avatar { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent2), #a78bfa); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; cursor: pointer; transition: transform 0.2s; position: relative; }
+  .user-avatar:hover { transform: scale(1.05); }
+  .user-name { font-size: 14px; color: var(--text); font-weight: 500; }
+  .logout-btn { background: var(--surface2); border: 1px solid var(--border); padding: 6px 14px; border-radius: 8px; color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+  
+  .stats-dropdown {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    min-width: 260px;
+    display: none;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+  }
+  .stats-dropdown.show { display: block; animation: fadeUp 0.2s ease; }
+  .stats-dropdown h4 { font-size: 14px; margin-bottom: 12px; color: var(--accent); }
+  .stat-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .stat-value { font-weight: 600; color: var(--accent2); }
+
+  .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+  .auth-overlay.active { opacity: 1; visibility: visible; }
+  .auth-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 40px; max-width: 440px; width: 90%; position: relative; transform: scale(0.95); transition: transform 0.3s ease; }
+  .auth-overlay.active .auth-modal { transform: scale(1); }
+  .auth-close { position: absolute; top: 20px; right: 24px; background: none; border: none; color: var(--text-muted); font-size: 28px; cursor: pointer; }
+  .auth-close:hover { color: var(--text); }
+  .auth-modal h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 8px; background: linear-gradient(135deg, var(--text), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .auth-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+  .auth-input { width: 100%; margin-bottom: 16px; }
+  .auth-input input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text); font-size: 14px; }
+  .auth-input input:focus { border-color: var(--accent2); outline: none; }
+  .auth-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-weight: 600; font-size: 15px; cursor: pointer; margin-bottom: 16px; }
+  .auth-btn-primary { background: linear-gradient(135deg, var(--accent2), #a78bfa); color: white; }
+  .auth-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,106,240,0.4); }
+  .auth-divider { text-align: center; color: var(--text-muted); font-size: 12px; margin: 20px 0; position: relative; }
+  .auth-divider::before, .auth-divider::after { content: ''; position: absolute; top: 50%; width: calc(50% - 30px); height: 1px; background: var(--border); }
+  .auth-divider::before { left: 0; }
+  .auth-divider::after { right: 0; }
+  .auth-switch { text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 20px; }
+  .auth-switch a { color: var(--accent2); text-decoration: none; cursor: pointer; font-weight: 500; }
+  .auth-error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); border-radius: 10px; padding: 10px; margin-bottom: 16px; font-size: 13px; color: var(--danger); display: none; }
+  .auth-error.show { display: block; }
+
+  .hero { text-align: center; padding: 80px 40px 60px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(124,106,240,0.12) 0%, transparent 70%); pointer-events: none; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border: 1px solid var(--border); border-radius: 100px; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 24px; background: var(--surface); }
+  .hero-badge .dot { width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(42px, 6vw, 72px); font-weight: 900; line-height: 1.1; margin-bottom: 20px; background: linear-gradient(135deg, var(--text) 40%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 18px; color: var(--text-muted); max-width: 520px; margin: 0 auto 40px; line-height: 1.6; font-weight: 300; }
+
+  .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .tab-btn { padding: 10px 24px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; transition: all 0.25s; display: flex; align-items: center; gap: 8px; }
+  .tab-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .tab-btn.active { background: linear-gradient(135deg, var(--accent2), #a78bfa); border-color: transparent; color: white; box-shadow: 0 4px 20px rgba(124,106,240,0.4); }
+
+  .panel { display: none; max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+  .panel.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+
+  textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 14px; line-height: 1.7; resize: vertical; min-height: 200px; outline: none; }
+  textarea:focus { border-color: var(--accent2); }
+
+  select, input[type="text"], input[type="number"] { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; outline: none; width: 100%; }
+  select:focus, input:focus { border-color: var(--accent2); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .btn { padding: 12px 28px; border-radius: 10px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent2), #a78bfa); color: white; box-shadow: 0 4px 20px rgba(124,106,240,0.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,106,240,0.5); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-ghost { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+  .btn-accent { background: linear-gradient(135deg, var(--accent), #e8c47a); color: #1a1200; }
+
+  .score-section { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .score-ring { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 10; }
+  .score-ring .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .score-number { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; line-height: 1; }
+  .score-grade { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  .score-meta { flex: 1; min-width: 200px; }
+  .score-summary { font-size: 15px; line-height: 1.7; color: var(--text-muted); }
+
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .metric-name { font-size: 13px; font-weight: 600; }
+  .metric-score { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .metric-bar { height: 6px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+  .metric-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1); width: 0; }
+  .metric-feedback { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 500; }
+  .tag-success { background: rgba(81,207,102,0.12); color: var(--success); border: 1px solid rgba(81,207,102,0.25); }
+  .tag-warning { background: rgba(255,212,59,0.1); color: var(--warning); border: 1px solid rgba(255,212,59,0.2); }
+  .tag-danger { background: rgba(255,107,107,0.1); color: var(--danger); border: 1px solid rgba(255,107,107,0.2); }
+
+  .chat-container { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .chat-window { height: 420px; overflow-y: auto; background: var(--surface2); padding: 20px; scroll-behavior: smooth; }
+  .chat-window::-webkit-scrollbar { width: 4px; }
+  .chat-window::-webkit-scrollbar-track { background: transparent; }
+  .chat-window::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .msg { display: flex; gap: 12px; margin-bottom: 20px; animation: fadeUp 0.25s ease; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, var(--accent2), #a78bfa); }
+  .msg-bubble { max-width: 80%; padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.65; }
+  .msg.assistant .msg-bubble { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, var(--accent2), #a78bfa); color: white; border-bottom-right-radius: 4px; }
+  .chat-input-row { display: flex; gap: 10px; padding: 16px; border-top: 1px solid var(--border); }
+  .chat-input-row input { flex: 1; padding: 13px 16px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+
+  .msg-actions { display: flex; gap: 8px; margin-top: 8px; opacity: 0; transition: opacity 0.2s ease; }
+  .msg:hover .msg-actions { opacity: 1; }
+  .msg-action-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; }
+  .msg-action-btn:hover { border-color: var(--accent2); color: var(--accent2); background: var(--surface); }
+  .msg-action-btn.copy-btn:hover { border-color: var(--success); color: var(--success); }
+
+  .rec-area { text-align: center; padding: 40px 20px; }
+  .rec-btn { width: 90px; height: 90px; border-radius: 50%; border: none; cursor: pointer; font-size: 32px; background: linear-gradient(135deg, var(--danger), #ff8e8e); box-shadow: 0 0 0 0 rgba(255,107,107,0.4); transition: all 0.2s; margin-bottom: 16px; display: inline-flex; align-items: center; justify-content: center; }
+  .rec-btn.recording { animation: recPulse 1.5s ease-in-out infinite; background: linear-gradient(135deg, #ff3333, #ff6b6b); }
+  @keyframes recPulse { 0% { box-shadow: 0 0 0 0 rgba(255,51,51,0.5); } 70% { box-shadow: 0 0 0 25px rgba(255,51,51,0); } 100% { box-shadow: 0 0 0 0 rgba(255,51,51,0); } }
+  @keyframes wave { 0% { height: 10px; opacity: 0.3; } 100% { height: 40px; opacity: 1; } }
+  .rec-wave { margin-top: 16px; }
+  .rec-status { font-size: 14px; color: var(--text-muted); line-height: 1.6; padding: 8px; border-radius: 8px; background: var(--surface2); margin-top: 10px; }
+  .rec-timer { font-family: 'DM Mono', monospace; font-size: 28px; color: var(--text); margin: 8px 0; }
+  
+  .audio-meter-container { margin-top: 16px; }
+  .audio-meter { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
+  .audio-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--success), var(--accent2), var(--accent)); transition: width 0.05s linear; border-radius: 2px; }
+  .confidence-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; margin-top: 8px; }
+  .confidence-high { background: rgba(81,207,102,0.15); color: var(--success); }
+  .confidence-low { background: rgba(255,107,107,0.15); color: var(--danger); }
+
+  .quick-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .quick-tip { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+  .quick-tip:hover { border-color: var(--accent2); background: var(--surface); }
+  .quick-tip-icon { font-size: 22px; margin-bottom: 8px; }
+  .quick-tip-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .quick-tip-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .loading { display: none; text-align: center; padding: 40px; }
+  .loading.show { display: block; }
+  .spinner { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--accent2); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--text-muted); font-size: 14px; }
+
+  #result { display: none; }
+  #result.show { display: block; animation: fadeUp 0.4s ease; }
+
+  .practice-card { background: linear-gradient(135deg, rgba(124,106,240,0.15), rgba(78,205,196,0.05)); border: 1px solid rgba(124,106,240,0.3); }
+  .practice-card .card-title { color: var(--accent2); }
+  .time-breakdown { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .time-block { flex: 1; min-width: 80px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+  .time-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+  .time-val { font-family: 'DM Mono', monospace; font-size: 20px; color: var(--accent); }
+
+  .rewrite-box { background: linear-gradient(135deg, rgba(200,169,110,0.08), rgba(200,169,110,0.03)); border: 1px solid rgba(200,169,110,0.25); border-radius: 10px; padding: 20px; font-size: 15px; font-style: italic; color: var(--accent); line-height: 1.7; margin-top: 8px; }
+  .steps-list { list-style: none; }
+  .steps-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.6; }
+  .steps-list li:last-child { border-bottom: none; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--accent2), #a78bfa); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+  .shortcuts-modal {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.2s;
+  }
+  .shortcuts-modal:hover { border-color: var(--accent2); color: var(--text); }
+  .shortcuts-panel {
+    position: fixed;
+    bottom: 80px;
+    left: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    min-width: 200px;
+    display: none;
+    z-index: 101;
+    backdrop-filter: blur(10px);
+  }
+  .shortcuts-panel.show { display: block; }
+  .shortcuts-panel h4 { font-size: 12px; margin-bottom: 12px; color: var(--accent); }
+  .shortcut-item { display: flex; justify-content: space-between; padding: 6px 0; font-size: 11px; border-bottom: 1px solid var(--border); }
+  .shortcut-key { font-family: 'DM Mono', monospace; color: var(--accent2); }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1000; max-width: 320px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-error { background: var(--danger); color: white; }
+  .toast-success { background: var(--success); color: #0a200f; }
+  .toast-info { background: var(--accent2); color: white; }
+
+  .offline-banner { display: none; background: rgba(255,212,59,0.1); border-bottom: 1px solid rgba(255,212,59,0.25); padding: 10px 40px; font-size: 13px; color: var(--warning); text-align: center; }
+  .offline-banner.show { display: block; }
+
+  @media (max-width: 640px) { header { padding: 16px 20px; } nav { display: none; } .hero { padding: 50px 20px 40px; } .metrics-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } h1 { font-size: 38px; } .auth-buttons { gap: 8px; } .btn-signin, .btn-login { padding: 6px 12px; font-size: 12px; } }
+</style>
+</head>
+<body>
+
+<div class="offline-banner" id="offlineBanner">⚡ You're offline — the app UI works, but AI analysis requires an internet connection to reach the API.</div>
+
+<header>
+  <div class="logo"><div class="logo-icon">🎤</div><div class="logo-text">Speak<span>Coach</span></div></div>
+  <nav><button class="nav-btn active" onclick="switchTab('analyze')">Analyze</button><button class="nav-btn" onclick="switchTab('chat')">Coach</button><button class="nav-btn" onclick="switchTab('practice')">Practice</button><button class="nav-btn" onclick="switchTab('record')">Record</button></nav>
+  <div id="authNav" class="auth-buttons"><button class="btn-signin" onclick="openAuthModal('signin')">Sign In</button><button class="btn-login" onclick="openAuthModal('login')">Login</button></div>
+  <div id="userMenu" class="user-menu" style="display: none;">
+    <span class="user-name" id="userName"></span>
+    <div class="user-avatar" id="userAvatar" onclick="toggleStatsDropdown()"></div>
+    <div class="stats-dropdown" id="statsDropdown">
+      <h4>📊 Your Progress</h4>
+      <div class="stat-item"><span>🎙️ Speeches Analyzed</span><span class="stat-value" id="statSpeeches">0</span></div>
+      <div class="stat-item"><span>⭐ Average Score</span><span class="stat-value" id="statAvgScore">0</span></div>
+      <div class="stat-item"><span>💬 Chat Messages</span><span class="stat-value" id="statChats">0</span></div>
+      <div class="stat-item"><span>🎯 Practice Prompts</span><span class="stat-value" id="statPractices">0</span></div>
+      <div class="stat-item"><span>📅 Last Active</span><span class="stat-value" id="statLastActive">—</span></div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- Keyboard Shortcuts -->
+<div class="shortcuts-modal" onclick="toggleShortcuts()">⌨️ Shortcuts</div>
+<div class="shortcuts-panel" id="shortcutsPanel">
+  <h4>⌨️ Keyboard Shortcuts</h4>
+  <div class="shortcut-item"><span>Ctrl/Cmd + Enter</span><span class="shortcut-key">Analyze/Chat</span></div>
+  <div class="shortcut-item"><span>Ctrl/Cmd + R</span><span class="shortcut-key">Start Recording</span></div>
+  <div class="shortcut-item"><span>Escape</span><span class="shortcut-key">Close Modal</span></div>
+</div>
+
+<div class="hero">
+  <div class="hero-badge"><div class="dot"></div> AI-Powered Speech Coach</div>
+  <h1>Master the Art<br>of Public Speaking</h1>
+  <p class="hero-sub">Paste your speech, record your voice, or chat with your personal AI coach. Get instant, expert feedback.</p>
+  <div class="tabs"><button class="tab-btn active" onclick="switchTab('analyze')">📊 Analyze Speech</button><button class="tab-btn" onclick="switchTab('chat')">💬 AI Coach Chat</button><button class="tab-btn" onclick="switchTab('practice')">🎯 Practice Generator</button><button class="tab-btn" onclick="switchTab('record')">🎙️ Record & Transcribe</button></div>
+</div>
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-modal"><button class="auth-close" onclick="closeAuthModal()">&times;</button>
+    <div id="authForms"><h2 id="authTitle">Welcome Back</h2><div class="auth-sub" id="authSub">Sign in to continue with SpeakCoach</div>
+      <div class="auth-error" id="authError"></div>
+      <div id="authFormContent"><div class="auth-input"><input type="email" id="authEmail" placeholder="Email address"></div>
+        <div class="auth-input"><input type="password" id="authPassword" placeholder="Password"></div>
+        <div class="auth-input" id="nameField" style="display: none;"><input type="text" id="authName" placeholder="Full name"></div>
+        <button class="auth-btn auth-btn-primary" id="authSubmitBtn" onclick="submitAuth()">Sign In</button>
+        <div class="auth-switch"><span id="authSwitchText">Don't have an account?</span><a onclick="toggleAuthMode()" id="authSwitchLink">Sign up</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel active" id="panel-analyze">
+  <div class="card"><div class="card-title">📝 Speech Transcript</div>
+    <textarea id="transcriptInput" placeholder="Paste your speech transcript here..."></textarea>
+    <div style="display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap;">
+      <select id="speechType" style="width:auto; flex:1; min-width:160px;"><option value="presentation">Business Presentation</option><option value="keynote">Keynote Speech</option><option value="toast">Wedding / Toast</option><option value="debate">Debate Speech</option><option value="interview">Job Interview</option><option value="pitch">Startup Pitch</option><option value="academic">Academic Talk</option></select>
+      <button class="btn btn-primary" onclick="analyzeSpeech()" id="analyzeBtn">✨ Analyze My Speech</button>
+      <button class="btn btn-ghost" onclick="loadSample()">Load Sample</button>
+    </div>
+  </div>
+  <div class="loading" id="analyzeLoading"><div class="spinner"></div><div class="loading-text" id="loadingText">Analyzing your speech…</div></div>
+  <div id="result">
+    <div class="card"><div class="card-title">🏆 Overall Score</div><div class="score-section"><div class="score-ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div class="score-center"><div class="score-number" id="scoreNumber">—</div><div class="score-grade" id="scoreGrade">—</div></div></div><div class="score-meta"><div class="score-summary" id="scoreSummary">Your analysis will appear here.</div></div></div></div>
+    <div class="card"><div class="card-title">📈 Detailed Metrics</div><div class="metrics-grid" id="metricsGrid"></div></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;"><div class="card"><div class="card-title">💪 Strengths</div><div class="tags" id="strengthsTags"></div></div><div class="card"><div class="card-title">🔧 Improvements</div><div class="tags" id="improveTags"></div></div></div>
+    <div class="card"><div class="card-title">🚫 Filler Words</div><div id="fillerSection"></div></div>
+    <div class="card"><div class="card-title">✍️ Stronger Opening</div><p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Here's how your opening could be more impactful:</p><div class="rewrite-box" id="rewriteBox"></div></div>
+    <div class="card"><div class="card-title">🚀 Next Steps</div><ul class="steps-list" id="stepsList"></ul></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-chat">
+  <div class="quick-tips">
+    <div class="quick-tip" onclick="sendQuickTip('How do I overcome stage fright?')">
+      <div class="quick-tip-icon">😰</div>
+      <div class="quick-tip-title">Stage Fright</div>
+      <div class="quick-tip-desc">Overcome nerves and anxiety</div>
+    </div>
+    <div class="quick-tip" onclick="sendQuickTip('How do I structure a persuasive speech?')">
+      <div class="quick-tip-icon">📋</div>
+      <div class="quick-tip-title">Structure</div>
+      <div class="quick-tip-desc">Build compelling structure</div>
+    </div>
+    <div class="quick-tip" onclick="sendQuickTip('How can I improve my vocal variety?')">
+      <div class="quick-tip-icon">🎵</div>
+      <div class="quick-tip-title">Vocal Variety</div>
+      <div class="quick-tip-desc">Tone, pitch, and pacing</div>
+    </div>
+    <div class="quick-tip" onclick="sendQuickTip('What are powerful storytelling techniques for speeches?')">
+      <div class="quick-tip-icon">📖</div>
+      <div class="quick-tip-title">Storytelling</div>
+      <div class="quick-tip-desc">Captivate with stories</div>
+    </div>
+  </div>
+
+  <div class="chat-container">
+    <div class="chat-window" id="chatWindow">
+      <!-- Messages load dynamically -->
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask your coach anything..." onkeypress="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()" id="chatBtn">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-practice">
+  <div class="card">
+    <div class="card-title">🎯 Generate Practice Speech</div>
+    <div class="form-row">
+      <div>
+        <div class="form-label">Topic</div>
+        <input type="text" id="practiceTopic" placeholder="e.g., Leadership, AI, Climate Change">
+      </div>
+      <div>
+        <div class="form-label">Level</div>
+        <select id="practiceLevel">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <div>
+        <div class="form-label">Duration (mins)</div>
+        <select id="practiceDuration">
+          <option value="1">1 minute</option>
+          <option value="2" selected>2 minutes</option>
+          <option value="3">3 minutes</option>
+          <option value="5">5 minutes</option>
+          <option value="10">10 minutes</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-accent" onclick="generatePractice()" id="practiceBtn">🎲 Generate Practice Speech</button>
+  </div>
+
+  <div class="loading" id="practiceLoading">
+    <div class="spinner"></div>
+    <div class="loading-text">Creating your practice speech…</div>
+  </div>
+
+  <div id="practiceResult" style="display:none;"></div>
+</div>
+
+<div class="panel" id="panel-record">
+  <div class="card">
+    <div class="card-title">🎙️ Voice Recorder</div>
+    <div class="rec-area">
+      <div><button class="rec-btn" id="recBtn" onclick="toggleRecord()">🎙️</button></div>
+      <div class="rec-timer" id="recTimer">0:00</div>
+      <div class="rec-status" id="recStatus">Click to start recording</div>
+      <div class="audio-meter-container" id="audioMeterContainer" style="display:none;">
+        <div class="audio-meter"><div class="audio-meter-fill" id="audioMeterFill"></div></div>
+        <div class="confidence-badge" id="confidenceBadge"></div>
+      </div>
+      <div class="rec-wave" id="recWave" style="display: none; margin-top: 16px;">
+        <div style="display: flex; justify-content: center; gap: 4px; align-items: center; height: 40px;">
+          <div class="wave-bar" style="width: 4px; height: 20px; background: var(--accent2); animation: wave 0.5s ease infinite alternate;"></div>
+          <div class="wave-bar" style="width: 4px; height: 35px; background: var(--accent2); animation: wave 0.5s ease infinite alternate 0.1s;"></div>
+          <div class="wave-bar" style="width: 4px; height: 15px; background: var(--accent2); animation: wave 0.5s ease infinite alternate 0.2s;"></div>
+          <div class="wave-bar" style="width: 4px; height: 40px; background: var(--accent2); animation: wave 0.5s ease infinite alternate 0.3s;"></div>
+          <div class="wave-bar" style="width: 4px; height: 25px; background: var(--accent2); animation: wave 0.5s ease infinite alternate 0.4s;"></div>
+        </div>
+      </div>
+    </div>
+    <div id="recTranscript" style="display:none;">
+      <div class="form-label" style="margin-bottom:8px;">📝 Transcribed Text</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:14px;line-height:1.7; max-height: 200px; overflow-y: auto;" id="recText"></div>
+      <div style="margin-top:12px;display:flex;gap:10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="analyzeRecording()">📊 Analyze This Speech</button>
+        <button class="btn btn-ghost" onclick="clearRecording()">🗑️ Clear</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0;"><div class="card-title">💡 Recording Tips</div>
+    <ul style="list-style:none;"><li style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;display:flex;gap:10px;"><span>🎯</span><span>Speak clearly and at a natural pace.</span></li><li style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;display:flex;gap:10px;"><span>🔇</span><span>Find a quiet environment.</span></li><li style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;display:flex;gap:10px;"><span>📱</span><span>Keep device 6-12 inches from mouth.</span></li><li style="padding:10px 0;font-size:14px;display:flex;gap:10px;"><span>⏹️</span><span>Click stop button when done, then click Analyze.</span></li></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = 'http://localhost:3000';
+  let currentSessionToken = localStorage.getItem('sessionToken');
+  let currentUser = null;
+  
+  let recInterval = null;
+  let recSeconds = 0;
+  let recognition = null;
+  let fullTranscript = '';
+  let isRecording = false;
+  let audioContext = null;
+  let analyser = null;
+  let mediaStream = null;
+  let animationFrame = null;
+
+  let chatMessages = [];
+
+  function switchTab(tab) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn, .nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => { if (b.textContent.toLowerCase().includes(tab)) b.classList.add('active'); });
+    document.querySelectorAll('.nav-btn').forEach(b => { if (b.textContent.toLowerCase().includes(tab === 'analyze' ? 'analy' : tab)) b.classList.add('active'); });
+  }
+
+  function showToast(msg, type = 'error') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast toast-${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3800);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const activePanel = document.querySelector('.panel.active').id;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (activePanel === 'panel-analyze') analyzeSpeech();
+      if (activePanel === 'panel-chat') sendChat();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+      e.preventDefault();
+      if (activePanel === 'panel-record') toggleRecord();
+      else switchTab('record');
+    }
+    if (e.key === 'Escape') closeAuthModal();
+  });
+
+  function toggleShortcuts() {
+    document.getElementById('shortcutsPanel').classList.toggle('show');
+    setTimeout(() => {
+      document.getElementById('shortcutsPanel').classList.remove('show');
+    }, 5000);
+  }
+
+  async function loadUserStats() {
+    if (!currentSessionToken) return;
+    try {
+      const res = await fetch(`${API}/api/stats`, {
+        headers: { 'X-Session-Token': currentSessionToken }
+      });
+      const json = await res.json();
+      if (json.success) {
+        document.getElementById('statSpeeches').textContent = json.data.speechesAnalyzed || 0;
+        document.getElementById('statAvgScore').textContent = json.data.averageScore || 0;
+        document.getElementById('statChats').textContent = json.data.chatMessages || 0;
+        document.getElementById('statPractices').textContent = json.data.practicePrompts || 0;
+        if (json.data.lastActive) {
+          document.getElementById('statLastActive').textContent = new Date(json.data.lastActive).toLocaleDateString();
+        }
+      }
+    } catch(e) { console.log('Stats error:', e); }
+  }
+
+  function toggleStatsDropdown() {
+    const dropdown = document.getElementById('statsDropdown');
+    dropdown.classList.toggle('show');
+    if (dropdown.classList.contains('show')) {
+      loadUserStats();
+      setTimeout(() => dropdown.classList.remove('show'), 5000);
+    }
+  }
+
+  function loadSample() {
+    document.getElementById('transcriptInput').value = `Good morning, everyone. Um, today I want to talk about the importance of embracing failure in our professional lives. Take Thomas Edison for example. He tried over a thousand times before inventing the light bulb. In conclusion, failure is not the opposite of success — it's actually part of success.`;
+  }
+
+  async function analyzeSpeech(customText) {
+    if (!currentSessionToken) { openAuthModal(); showToast('Please sign in to analyze speeches', 'error'); return; }
+    const transcript = customText || document.getElementById('transcriptInput').value.trim();
+    const type = document.getElementById('speechType').value;
+    if (!transcript || transcript.length < 10) return showToast('Please enter a speech transcript of at least a few sentences.');
+    const btn = document.getElementById('analyzeBtn');
+    const loading = document.getElementById('analyzeLoading');
+    const result = document.getElementById('result');
+    btn.disabled = true;
+    loading.classList.add('show');
+    result.classList.remove('show');
+    const loadMsgs = ['Analyzing your speech…', 'Evaluating clarity & structure…', 'Detecting filler words…', 'Generating personalized feedback…'];
+    let mi = 0;
+    const lInt = setInterval(() => { document.getElementById('loadingText').textContent = loadMsgs[mi++ % loadMsgs.length]; }, 1400);
+    try {
+      const res = await fetch(`${API}/api/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': currentSessionToken },
+        body: JSON.stringify({ transcript, type })
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Analysis failed');
+      renderResult(json.data);
+      switchTab('analyze');
+      showToast('Analysis complete!', 'success');
+    } catch (e) { showToast('Error: ' + e.message); }
+    finally { clearInterval(lInt); btn.disabled = false; loading.classList.remove('show'); }
+  }
+
+  function renderResult(d) {
+    const score = d.overallScore || 0;
+    const circumference = 314;
+    const offset = circumference - (score / 100) * circumference;
+    const ring = document.getElementById('ringFill');
+    const color = score >= 80 ? '#51cf66' : score >= 60 ? '#ffd43b' : '#ff6b6b';
+    ring.style.stroke = color;
+    setTimeout(() => ring.style.strokeDashoffset = offset, 100);
+    document.getElementById('scoreNumber').textContent = score;
+    document.getElementById('scoreNumber').style.color = color;
+    document.getElementById('scoreGrade').textContent = 'Grade ' + (d.grade || '—');
+    document.getElementById('scoreSummary').textContent = d.summary || '';
+    const metricKeys = ['clarity', 'structure', 'vocabulary', 'engagement'];
+    const metricColors = ['#7c6af0', '#4ecdc4', '#ffd43b', '#ff6b6b'];
+    document.getElementById('metricsGrid').innerHTML = metricKeys.map((k, i) => { const m = d[k] || {}; return `<div class="metric-item"><div class="metric-header"><span class="metric-name">${k.charAt(0).toUpperCase() + k.slice(1)}</span><span class="metric-score">${m.score || 0}/100</span></div><div class="metric-bar"><div class="metric-fill" id="mf-${k}" style="background:${metricColors[i]}; width:0"></div></div><div class="metric-feedback">${m.feedback || ''}</div></div>`; }).join('');
+    setTimeout(() => metricKeys.forEach(k => { const el = document.getElementById('mf-' + k); if (el) el.style.width = ((d[k]?.score || 0)) + '%'; }), 150);
+    document.getElementById('strengthsTags').innerHTML = (d.strengths || []).map(s => `<span class="tag tag-success">✓ ${s}</span>`).join('');
+    document.getElementById('improveTags').innerHTML = (d.improvements || []).map(s => `<span class="tag tag-warning">⚡ ${s}</span>`).join('');
+    const fw = d.fillerWords || {};
+    document.getElementById('fillerSection').innerHTML = `<p style="font-size:14px;margin-bottom:10px;color:var(--text-muted)">Found <strong style="color:var(--danger)">${fw.count || 0}</strong> filler word instances</p><div class="tags" style="margin-bottom:12px;">${(fw.examples || []).map(e => `<span class="tag tag-danger">${e}</span>`).join('')}</div><p style="font-size:13px;color:var(--text-muted)">💡 ${fw.tip || ''}</p>`;
+    document.getElementById('rewriteBox').textContent = d.rewrittenOpening || '';
+    document.getElementById('stepsList').innerHTML = (d.nextSteps || []).map((s, i) => `<li><div class="step-num">${i + 1}</div><span>${s}</span></li>`).join('');
+    document.getElementById('result').classList.add('show');
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function sendQuickTip(msg) { switchTab('chat'); document.getElementById('chatInput').value = msg; setTimeout(sendChat, 100); }
+  
+  function appendMsgToWindow(role, text, msgId = null) { 
+    const win = document.getElementById('chatWindow'); 
+    const div = document.createElement('div'); 
+    div.className = 'msg ' + role; 
+    const uniqueId = msgId || 'msg_' + Date.now() + '_' + Math.random();
+    div.setAttribute('data-msg-id', uniqueId);
+    div.setAttribute('data-msg-content', text);
+    
+    const actionsHtml = role === 'assistant' 
+      ? `<div class="msg-actions"><button class="msg-action-btn copy-btn" onclick="copyMessage(this, '${uniqueId}')">📋 Copy</button></div>`
+      : `<div class="msg-actions"><button class="msg-action-btn copy-btn" onclick="copyMessage(this, '${uniqueId}')">📋 Copy</button></div>`;
+    
+    div.innerHTML = `<div class="msg-avatar">${role === 'user' ? '👤' : '🎤'}</div><div class="msg-bubble-wrapper" style="flex:1; max-width:80%;"><div class="msg-bubble">${escapeHtml(text)}</div>${actionsHtml}</div>`; 
+    win.appendChild(div); 
+    win.scrollTop = win.scrollHeight; 
+    return uniqueId; 
+  }
+  
+  function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+  async function copyMessage(btn, msgId) {
+    const msgDiv = document.querySelector(`[data-msg-id="${msgId}"]`);
+    if (!msgDiv) return;
+    const content = msgDiv.getAttribute('data-msg-content');
+    try {
+      await navigator.clipboard.writeText(content);
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '✓ Copied!';
+      setTimeout(() => { btn.innerHTML = originalText; }, 1500);
+      showToast('📋 Message copied!', 'success');
+    } catch (err) { showToast('Failed to copy', 'error'); }
+  }
+
+  async function sendChat() {
+    if (!currentSessionToken) {
+      showToast('Please login to chat with AI coach', 'error');
+      openAuthModal();
+      return;
+    }
+    
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    
+    input.value = '';
+    input.disabled = true;
+    
+    appendMsgToWindow('user', msg);
+    chatMessages.push({ role: 'user', content: msg });
+    
+    const typingId = 'typing_' + Date.now();
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'msg assistant';
+    typingDiv.id = typingId;
+    typingDiv.innerHTML = `<div class="msg-avatar">🎤</div>
+      <div class="msg-bubble-wrapper">
+        <div class="msg-bubble">✍️ Thinking...</div>
+      </div>`;
+    document.getElementById('chatWindow').appendChild(typingDiv);
+    document.getElementById('chatWindow').scrollTop = document.getElementById('chatWindow').scrollHeight;
+    
+    const btn = document.getElementById('chatBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳';
+    
+    try {
+      const recentHistory = chatMessages.slice(-5);
+      
+      const res = await fetch(`${API}/api/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Session-Token': currentSessionToken
+        },
+        body: JSON.stringify({
+          message: msg,
+          history: recentHistory.slice(0, -1).map(m => ({
+            role: m.role,
+            content: m.content
+          }))
+        })
+      });
+      
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      
+      document.getElementById(typingId)?.remove();
+      appendMsgToWindow('assistant', json.data);
+      chatMessages.push({ role: 'assistant', content: json.data });
+      
+    } catch (e) {
+      document.getElementById(typingId)?.remove();
+      appendMsgToWindow('assistant', '⚠️ Error: ' + e.message);
+      showToast('Error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send';
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  function clearChat() {
+    chatMessages = [];
+    const chatWindow = document.getElementById('chatWindow');
+    chatWindow.innerHTML = '';
+    const loginDiv = document.createElement('div');
+    loginDiv.className = 'msg assistant';
+    loginDiv.innerHTML = `<div class="msg-avatar">🎤</div>
+      <div class="msg-bubble-wrapper">
+        <div class="msg-bubble">
+          👋 Please <strong>Sign In</strong> or <strong>Login</strong> to access your chat history and continue your conversations.
+        </div>
+      </div>`;
+    chatWindow.appendChild(loginDiv);
+  }
+
+  // ========== NEW PRACTICE GENERATOR WITH PARAGRAPHS ==========
+  async function generatePractice() {
+    if (!currentSessionToken) { 
+      openAuthModal(); 
+      showToast('Please sign in to generate practice prompts', 'error'); 
+      return; 
+    }
+    
+    const topic = document.getElementById('practiceTopic').value.trim();
+    const level = document.getElementById('practiceLevel').value;
+    const duration = parseInt(document.getElementById('practiceDuration').value);
+    
+    if (!topic) {
+      showToast('Please enter a topic for your speech', 'error');
+      return;
+    }
+    
+    const btn = document.getElementById('practiceBtn');
+    const loading = document.getElementById('practiceLoading');
+    const result = document.getElementById('practiceResult');
+    
+    btn.disabled = true; 
+    loading.classList.add('show'); 
+    result.style.display = 'none';
+    
+    try {
+      const res = await fetch(`${API}/api/practice`, { 
+        method: 'POST', 
+        headers: { 
+          'Content-Type': 'application/json', 
+          'X-Session-Token': currentSessionToken 
+        }, 
+        body: JSON.stringify({ topic, level, duration }) 
+      });
+      
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      
+      const d = json.data;
+      
+      const avgWordsPerMin = 150;
+      const totalWords = duration * avgWordsPerMin;
+      
+      result.innerHTML = `
+        <div class="card practice-card">
+          <div class="card-title">🎯 ${d.title || `${topic} - Practice Speech`}</div>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+            <span class="tag tag-success">⏱️ ${duration} min</span>
+            <span class="tag tag-success">📝 ${totalWords} words approx</span>
+            <span class="tag tag-success">📊 ${level.charAt(0).toUpperCase() + level.slice(1)}</span>
+          </div>
+          
+          <div style="background:var(--surface2); border-radius:10px; padding:20px; margin-bottom:16px;">
+            <h3 style="color:var(--accent2); margin-bottom:12px;">📖 Full Speech</h3>
+            <div style="font-size:15px; line-height:1.8; color:var(--text); white-space:pre-wrap;">
+              ${d.fullSpeech || d.prompt || 'No speech generated'}
+            </div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div style="background:var(--surface2); border-radius:10px; padding:16px;">
+              <h4 style="color:var(--accent); margin-bottom:8px;">📌 Key Points</h4>
+              <ul style="list-style:none; padding:0;">
+                ${(d.keyPoints || []).map((kp, i) => 
+                  `<li style="padding:6px 0; border-bottom:1px solid var(--border); font-size:14px; display:flex; gap:10px;">
+                    <span style="color:var(--accent2); font-weight:700;">${i+1}.</span>${kp}
+                  </li>`
+                ).join('')}
+              </ul>
+            </div>
+            
+            <div style="background:var(--surface2); border-radius:10px; padding:16px;">
+              <h4 style="color:var(--accent); margin-bottom:8px;">💡 Tips</h4>
+              ${(d.tips || []).map(t => 
+                `<p style="font-size:13px; padding:6px 0; border-bottom:1px solid var(--border); color:var(--text-muted);">✦ ${t}</p>`
+              ).join('')}
+            </div>
+          </div>
+          
+          <div style="background:var(--surface2); border-radius:10px; padding:16px; margin-top:16px;">
+            <h4 style="color:var(--accent); margin-bottom:8px;">⏱️ Time Breakdown</h4>
+            <div class="time-breakdown">
+              <div class="time-block">
+                <div class="time-label">Intro</div>
+                <div class="time-val">${d.timeBreakdown?.intro || Math.round(duration * 30)}s</div>
+              </div>
+              <div class="time-block">
+                <div class="time-label">Body</div>
+                <div class="time-val">${d.timeBreakdown?.body || Math.round(duration * 60)}s</div>
+              </div>
+              <div class="time-block">
+                <div class="time-label">Conclusion</div>
+                <div class="time-val">${d.timeBreakdown?.conclusion || Math.round(duration * 30)}s</div>
+              </div>
+              <div class="time-block">
+                <div class="time-label">Total</div>
+                <div class="time-val" style="color:var(--accent2);">${duration * 60}s</div>
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="usePracticePrompt(\`${(d.fullSpeech || d.prompt || '').replace(/`/g, "'")}\`)">
+              📊 Analyze This Speech
+            </button>
+            <button class="btn btn-ghost" onclick="copyPracticeSpeech()">
+              📋 Copy Speech
+            </button>
+          </div>
+        </div>
+      `;
+      
+      window._lastPracticeSpeech = d.fullSpeech || d.prompt || '';
+      
+      result.style.display = 'block'; 
+      result.scrollIntoView({ behavior: 'smooth' });
+      showToast('Practice speech generated!', 'success');
+      
+    } catch (e) { 
+      showToast('Error: ' + e.message, 'error'); 
+    } finally { 
+      btn.disabled = false; 
+      loading.classList.remove('show'); 
+    }
+  }
+
+  // Copy practice speech function
+  function copyPracticeSpeech() {
+    const text = window._lastPracticeSpeech || '';
+    if (!text) { showToast('No speech to copy', 'error'); return; }
+    
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 Speech copied to clipboard!', 'success');
+    }).catch(() => {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('📋 Speech copied!', 'success');
+    });
+  }
+
+  function usePracticePrompt(prompt) { 
+    switchTab('analyze'); 
+    document.getElementById('transcriptInput').value = prompt; 
+    document.getElementById('transcriptInput').focus(); 
+    showToast('Prompt loaded — analyze your speech!', 'success'); 
+  }
+
+  // Recording functions
+  async function startAudioMeter(stream) {
+    if (audioContext) await audioContext.close();
+    audioContext = new AudioContext();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+    
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    function updateMeter() {
+      if (!analyser) return;
+      analyser.getByteTimeDomainData(dataArray);
+      let max = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        const v = (dataArray[i] - 128) / 128;
+        max = Math.max(max, Math.abs(v));
+      }
+      const percent = Math.min(max * 100, 100);
+      document.getElementById('audioMeterFill').style.width = percent + '%';
+      
+      const badge = document.getElementById('confidenceBadge');
+      if (percent > 15) {
+        badge.innerHTML = '🎙️ Good volume level';
+        badge.className = 'confidence-badge confidence-high';
+      } else if (percent > 5) {
+        badge.innerHTML = '🔊 Speak a bit louder';
+        badge.className = 'confidence-badge confidence-low';
+      } else {
+        badge.innerHTML = '🔇 No sound detected';
+        badge.className = 'confidence-badge confidence-low';
+      }
+      
+      animationFrame = requestAnimationFrame(updateMeter);
+    }
+    updateMeter();
+  }
+
+  function stopAudioMeter() {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    if (audioContext) audioContext.close();
+    audioContext = null;
+    analyser = null;
+    document.getElementById('audioMeterFill').style.width = '0%';
+    document.getElementById('confidenceBadge').innerHTML = '';
+  }
+
+  async function toggleRecord() {
+    if (isRecording) { stopRecording(); }
+    else { await startRecording(); }
+  }
+
+  async function startRecording() {
+    fullTranscript = '';
+    isRecording = true;
+    const waveEl = document.getElementById('recWave');
+    const meterContainer = document.getElementById('audioMeterContainer');
+    if (waveEl) waveEl.style.display = 'block';
+    if (meterContainer) meterContainer.style.display = 'block';
+    
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        } 
+      });
+      mediaStream = stream;
+      await startAudioMeter(stream);
+      
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById('recStatus').innerHTML = '❌ Speech recognition not supported. Please use Chrome, Edge, or Safari.';
+        isRecording = false;
+        return;
+      }
+      
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      recognition.maxAlternatives = 3;
+      
+      let finalTranscript = '';
+      let interimTranscript = '';
+      
+      recognition.onstart = () => {
+        document.getElementById('recStatus').innerHTML = '🔴 <strong>Recording...</strong> Speak clearly. Click stop when done.';
+        document.getElementById('recStatus').style.color = 'var(--danger)';
+      };
+
+      recognition.onresult = (event) => {
+        interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            let bestTranscript = transcript;
+            let bestConfidence = event.results[i][0].confidence || 0;
+            
+            for (let j = 1; j < event.results[i].length; j++) {
+              if (event.results[i][j].confidence > bestConfidence) {
+                bestTranscript = event.results[i][j].transcript;
+                bestConfidence = event.results[i][j].confidence;
+              }
+            }
+            
+            finalTranscript += ' ' + bestTranscript;
+            fullTranscript = finalTranscript.trim();
+            
+            const confidencePercent = Math.round(bestConfidence * 100);
+            document.getElementById('recText').textContent = fullTranscript;
+            document.getElementById('recTranscript').style.display = 'block';
+            
+            const statusEl = document.getElementById('recStatus');
+            if (confidencePercent > 80) {
+              statusEl.innerHTML = `🔴 Recording... ✅ High confidence (${confidencePercent}%)`;
+            } else if (confidencePercent > 50) {
+              statusEl.innerHTML = `🔴 Recording... ⚠️ Medium confidence (${confidencePercent}%) - Speak clearly`;
+            } else {
+              statusEl.innerHTML = `🔴 Recording... 🔇 Low confidence (${confidencePercent}%) - Speak louder/clearer`;
+            }
+            
+          } else {
+            interimTranscript += transcript;
+            const interimText = fullTranscript + ' ' + interimTranscript;
+            document.getElementById('recText').textContent = interimText;
+            document.getElementById('recTranscript').style.display = 'block';
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        const statusEl = document.getElementById('recStatus');
+        switch(event.error) {
+          case 'no-speech': statusEl.innerHTML = '⚠️ No speech detected. Please speak louder.'; break;
+          case 'audio-capture': statusEl.innerHTML = '❌ Microphone not found. Please check your microphone.'; break;
+          case 'not-allowed': statusEl.innerHTML = '❌ Microphone access blocked. Please allow permissions.'; break;
+          case 'network': statusEl.innerHTML = '⚠️ Network error. Please check your connection.'; break;
+          case 'aborted': statusEl.innerHTML = '⏹️ Recording stopped.'; break;
+          default: statusEl.innerHTML = '⚠️ Error: ' + event.error;
+        }
+      };
+
+      recognition.onend = () => {
+        if (fullTranscript && fullTranscript.trim().length > 0) {
+          document.getElementById('recText').textContent = fullTranscript.trim();
+          document.getElementById('recTranscript').style.display = 'block';
+          const wordCount = fullTranscript.trim().split(' ').length;
+          document.getElementById('recStatus').innerHTML = `✅ Recording saved! <strong>${wordCount} words</strong> detected. Click "Analyze" for feedback.`;
+        }
+      };
+
+      recognition.start();
+
+      recSeconds = 0;
+      recInterval = setInterval(() => {
+        recSeconds++;
+        const m = Math.floor(recSeconds / 60);
+        const s = recSeconds % 60;
+        document.getElementById('recTimer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+      }, 1000);
+
+      document.getElementById('recBtn').classList.add('recording');
+      document.getElementById('recBtn').textContent = '⏹️';
+      
+    } catch (err) {
+      console.error('Recording error:', err);
+      document.getElementById('recStatus').innerHTML = '❌ Microphone access denied. Please allow permissions and refresh.';
+      isRecording = false;
+      if (waveEl) waveEl.style.display = 'none';
+      if (meterContainer) meterContainer.style.display = 'none';
+      showToast('Microphone access denied. Please check permissions.', 'error');
+    }
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    if (recognition) { 
+      try { recognition.stop(); } catch(e) { console.log('Recognition stop error:', e); }
+      recognition = null; 
+    }
+    if (recInterval) { clearInterval(recInterval); recInterval = null; }
+    if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
+    stopAudioMeter();
+    
+    const waveEl = document.getElementById('recWave');
+    const meterContainer = document.getElementById('audioMeterContainer');
+    if (waveEl) waveEl.style.display = 'none';
+    if (meterContainer) meterContainer.style.display = 'none';
+    
+    document.getElementById('recBtn').classList.remove('recording');
+    document.getElementById('recBtn').textContent = '🎙️';
+    document.getElementById('recStatus').style.color = 'var(--text-muted)';
+    
+    const transcribedText = document.getElementById('recText').textContent || fullTranscript;
+    
+    if (transcribedText && transcribedText.trim().length > 0) {
+      const wordCount = transcribedText.trim().split(' ').length;
+      document.getElementById('recStatus').innerHTML = `✅ Recording saved! <strong>${wordCount} words</strong> detected. Click "Analyze" for feedback.`;
+      document.getElementById('recTranscript').style.display = 'block';
+      fullTranscript = transcribedText.trim();
+      document.getElementById('recText').textContent = fullTranscript;
+      showToast(`Recorded ${wordCount} words!`, 'success');
+    } else {
+      document.getElementById('recStatus').innerHTML = '⚠️ No speech detected. Please try again.';
+      document.getElementById('recTranscript').style.display = 'none';
+      showToast('No speech detected. Please speak clearly.', 'error');
+    }
+  }
+
+  function analyzeRecording() {
+    const text = document.getElementById('recText').textContent;
+    if (!text || text.trim().length === 0) {
+      showToast('No transcription to analyze. Please record something first.', 'error');
+      return;
+    }
+    document.getElementById('transcriptInput').value = text;
+    switchTab('analyze');
+    setTimeout(() => analyzeSpeech(text), 200);
+  }
+
+  function clearRecording() {
+    fullTranscript = '';
+    document.getElementById('recTranscript').style.display = 'none';
+    document.getElementById('recTimer').textContent = '0:00';
+    document.getElementById('recStatus').innerHTML = 'Ready to record. Click the microphone button.';
+    document.getElementById('recText').textContent = '';
+    if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+    isRecording = false;
+    document.getElementById('recBtn').classList.remove('recording');
+    document.getElementById('recBtn').textContent = '🎙️';
+    const waveEl = document.getElementById('recWave');
+    if (waveEl) waveEl.style.display = 'none';
+    stopAudioMeter();
+  }
+
+  // Auth functions
+  async function checkSession() {
+    if (!currentSessionToken) {
+      clearChat();
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API}/api/verify`, { 
+        headers: { 'X-Session-Token': currentSessionToken } 
+      });
+      const json = await res.json();
+      
+      if (json.success && json.data.authenticated) { 
+        currentUser = json.data.user; 
+        updateUIForLoggedInUser();
+        
+        chatMessages = [];
+        const chatWindow = document.getElementById('chatWindow');
+        chatWindow.innerHTML = '';
+        const welcomeDiv = document.createElement('div');
+        welcomeDiv.className = 'msg assistant';
+        welcomeDiv.innerHTML = `<div class="msg-avatar">🎤</div>
+          <div class="msg-bubble-wrapper">
+            <div class="msg-bubble">Hey I'm SpeakCoach. How can I help you in your speech? 🎤</div>
+          </div>`;
+        chatWindow.appendChild(welcomeDiv);
+        
+        loadUserStats(); 
+      } else { 
+        localStorage.removeItem('sessionToken'); 
+        currentSessionToken = null; 
+        updateUIForLoggedOutUser();
+        clearChat();
+      }
+    } catch(e) {
+      currentSessionToken = null;
+      updateUIForLoggedOutUser();
+      clearChat();
+    }
+  }
+
+  function updateUIForLoggedInUser() {
+    document.getElementById('authNav').style.display = 'none';
+    document.getElementById('userMenu').style.display = 'flex';
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    closeAuthModal();
+  }
+
+  function updateUIForLoggedOutUser() {
+    document.getElementById('authNav').style.display = 'flex';
+    document.getElementById('userMenu').style.display = 'none';
+    currentUser = null; currentSessionToken = null;
+  }
+
+  function openAuthModal() { document.getElementById('authOverlay').classList.add('active'); }
+  function closeAuthModal() { document.getElementById('authOverlay').classList.remove('active'); document.getElementById('authError').classList.remove('show'); document.getElementById('authEmail').value = ''; document.getElementById('authPassword').value = ''; document.getElementById('authName').value = ''; }
+  
+  function toggleAuthMode() {
+    const nameField = document.getElementById('nameField');
+    const isLogin = nameField.style.display === 'none';
+    if (isLogin) {
+      document.getElementById('authTitle').textContent = 'Create Account';
+      document.getElementById('authSub').textContent = 'Join SpeakCoach to master public speaking';
+      document.getElementById('authSubmitBtn').textContent = 'Sign Up';
+      document.getElementById('authSwitchText').textContent = 'Already have an account?';
+      document.getElementById('authSwitchLink').textContent = 'Sign in';
+      nameField.style.display = 'block';
+    } else {
+      document.getElementById('authTitle').textContent = 'Welcome Back';
+      document.getElementById('authSub').textContent = 'Sign in to continue with SpeakCoach';
+      document.getElementById('authSubmitBtn').textContent = 'Sign In';
+      document.getElementById('authSwitchText').textContent = "Don't have an account?";
+      document.getElementById('authSwitchLink').textContent = 'Sign up';
+      nameField.style.display = 'none';
+    }
+  }
+
+  function showAuthError(message) { const errorEl = document.getElementById('authError'); errorEl.textContent = message; errorEl.classList.add('show'); setTimeout(() => errorEl.classList.remove('show'), 3000); }
+  
+  async function submitAuth() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const isLogin = document.getElementById('nameField').style.display === 'none';
+    if (!email || !password) { showAuthError('Please fill in all fields'); return; }
+    if (!isLogin) { const name = document.getElementById('authName').value.trim(); if (!name) { showAuthError('Please enter your name'); return; } }
+    try {
+      const endpoint = isLogin ? '/api/login' : '/api/signup';
+      const body = isLogin ? { email, password } : { email, password, name: document.getElementById('authName').value.trim() };
+      const res = await fetch(`${API}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      currentSessionToken = json.data.token; currentUser = json.data.user;
+      localStorage.setItem('sessionToken', currentSessionToken);
+      updateUIForLoggedInUser();
+      showToast(`Welcome ${currentUser.name}!`, 'success');
+      
+      chatMessages = [];
+      const chatWindow = document.getElementById('chatWindow');
+      chatWindow.innerHTML = '';
+      const welcomeDiv = document.createElement('div');
+      welcomeDiv.className = 'msg assistant';
+      welcomeDiv.innerHTML = `<div class="msg-avatar">🎤</div>
+        <div class="msg-bubble-wrapper">
+          <div class="msg-bubble">Hey I'm SpeakCoach. How can I help you in your speech? 🎤</div>
+        </div>`;
+      chatWindow.appendChild(welcomeDiv);
+      
+      loadUserStats();
+    } catch(e) { showAuthError(e.message); }
+  }
+
+  async function logout() {
+    if (currentSessionToken) { try { await fetch(`${API}/api/logout`, { method: 'POST', headers: { 'X-Session-Token': currentSessionToken } }); } catch(e) {} }
+    localStorage.removeItem('sessionToken'); currentSessionToken = null; currentUser = null;
+    updateUIForLoggedOutUser();
+    clearChat();
+    showToast('Logged out successfully', 'success');
+  }
+
+  function checkOnline() { document.getElementById('offlineBanner').classList.toggle('show', !navigator.onLine); }
+  window.addEventListener('online', checkOnline); window.addEventListener('offline', checkOnline); checkOnline();
+  
+  checkSession();
+</script>
+</body>
+</html>

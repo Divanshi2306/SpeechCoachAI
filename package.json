@@ -1,0 +1,28 @@
+{
+  "name": "speakcoach-ai",
+  "version": "1.0.0",
+  "description": "AI-powered public speaking improvement assistant",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "ANTHROPIC_API_KEY=your_key_here node server.js"
+  },
+  "keywords": [
+    "public-speaking",
+    "ai",
+    "claude",
+    "speech-coach"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express-session": "^1.19.0",
+    "jsonwebtoken": "^9.0.3",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0"
+  }
+}
